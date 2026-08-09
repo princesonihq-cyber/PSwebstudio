@@ -25,14 +25,19 @@ export const defaultSiteConfig: SiteConfig = {
   hero: {
     navLinks: [
       { label: "About", href: "#about" },
-      { label: "Price", href: "#services" },
+      { label: "Price", href: "/pricing" },
       { label: "Projects", href: "#projects" },
-      { label: "Contact", href: "#contact" },
+      { label: "Contact", href: "/contact" },
     ],
     heading: "Hi, i'm jack",
     subtext: "a 3d creator driven by crafting striking and unforgettable projects",
     portraitUrl: "https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png",
     contactButtonText: "Contact Me",
+    headingFontSizeDesktop: 280,
+    headingFontSizeMobile: 120,
+    lineHeight: 1,
+    letterSpacing: -0.02,
+    textAlign: 'center' as const,
   },
   marqueeGifs: [
     "https://motionsites.ai/assets/hero-space-voyage-preview-eECLH3Yc.gif",

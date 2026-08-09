@@ -8,7 +8,6 @@ import {
   Briefcase,
   Layers,
   Image as ImageIcon,
-  Download,
   Save,
   Plus,
   Trash2,
@@ -23,7 +22,14 @@ import {
   Upload,
   RefreshCw,
   ExternalLink,
+  DollarSign,
+  Users,
+  Mail,
 } from 'lucide-react';
+import { HeroControlsSection } from './HeroControlsSection';
+import { SocialLinksSection } from './SocialLinksSection';
+import { PricingManagementSection } from './PricingManagementSection';
+import { EnquiriesManagementSection } from './EnquiriesManagementSection';
 
 interface AdminDashboardProps {
   onCloseAdmin: () => void;
@@ -48,8 +54,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
     addMarqueeGif,
     removeMarqueeGif,
     updateMarqueeGif,
-    exportProjectZip,
-    isExporting,
+    addPricingPackage,
+    updatePricingPackage,
+    deletePricingPackage,
+    addSocialLink,
+    updateSocialLink,
+    deleteSocialLink,
   } = useSite();
 
   // Login authentication state
@@ -62,7 +72,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
 
   // Active Admin Tab
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'hero' | 'about' | 'services' | 'projects' | 'marquee' | 'contact' | 'export'
+    'overview' | 'hero' | 'about' | 'services' | 'projects' | 'marquee' | 'pricing' | 'social' | 'enquiries' | 'contact' | 'export'
   >('overview');
 
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -264,6 +274,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
               <span>Marquee GIFs ({config.marqueeGifs.length})</span>
             </button>
 
+            <div className="px-4 py-2">
+              <p className="text-xs uppercase tracking-widest text-white/30 font-bold">Business</p>
+            </div>
+
+            <button
+              onClick={() => setActiveTab('pricing')}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left ${
+                activeTab === 'pricing'
+                  ? 'bg-[#B600A8] text-white font-medium'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <DollarSign className="w-4 h-4" />
+              <span>Pricing Packages ({(config.pricing || []).length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('enquiries')}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left ${
+                activeTab === 'enquiries'
+                  ? 'bg-[#B600A8] text-white font-medium'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <Mail className="w-4 h-4" />
+              <span>Project Enquiries</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('social')}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left ${
+                activeTab === 'social'
+                  ? 'bg-[#B600A8] text-white font-medium'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <Globe className="w-4 h-4" />
+              <span>Social Links ({config.socialLinks.length})</span>
+            </button>
+
             <button
               onClick={() => setActiveTab('contact')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left ${
@@ -274,18 +324,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
             >
               <Settings className="w-4 h-4" />
               <span>Contact & SEO</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('export')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left ${
-                activeTab === 'export'
-                  ? 'bg-[#B600A8] text-white font-medium'
-                  : 'text-white/70 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              <Download className="w-4 h-4 text-amber-400" />
-              <span className="text-amber-300 font-semibold">Source Code & Export</span>
             </button>
           </nav>
         </div>
@@ -322,6 +360,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
               {activeTab === 'services' && 'Services Offered'}
               {activeTab === 'projects' && 'Projects & Case Studies'}
               {activeTab === 'marquee' && '3D Work Marquee GIFs'}
+              {activeTab === 'pricing' && 'Pricing Packages'}
+              {activeTab === 'enquiries' && 'Project Enquiries'}
+              {activeTab === 'social' && 'Social Links Management'}
               {activeTab === 'contact' && 'Contact Details, Socials & SEO'}
               {activeTab === 'export' && 'Source Code ZIP & Vercel Export'}
             </h2>
@@ -334,15 +375,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
                 <CheckCircle2 className="w-3.5 h-3.5" /> Changes saved!
               </span>
             )}
-
-            <button
-              onClick={exportProjectZip}
-              disabled={isExporting}
-              className="px-4 py-2 rounded-xl bg-[#B600A8] hover:bg-[#B600A8]/80 text-white text-xs font-medium uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{isExporting ? 'Packaging ZIP...' : 'Export Vercel ZIP'}</span>
-            </button>
           </div>
         </header>
 
@@ -1182,6 +1214,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseAdmin }) 
                   <p className="text-white/60">Import GitHub repo to Vercel and click Deploy! Zero lock-in.</p>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* TAB: PRICING MANAGEMENT */}
+          {activeTab === 'pricing' && <PricingManagementSection />}
+
+          {/* TAB: ENQUIRIES MANAGEMENT */}
+          {activeTab === 'enquiries' && <EnquiriesManagementSection />}
+
+          {/* TAB: SOCIAL LINKS */}
+          {activeTab === 'social' && <SocialLinksSection />}
+
+          {/* TAB: HERO CONTROLS */}
+          {activeTab === 'hero' && (
+            <div className="space-y-8">
+              <HeroControlsSection onSave={showSaveNotification} />
             </div>
           )}
         </div>
