@@ -132,4 +132,68 @@ export const defaultSiteConfig: SiteConfig = {
       col2Image: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85",
     },
   ],
+  pricing: [
+    {
+      id: "price-1",
+      name: "Starter Landing Page",
+      startingPrice: 299,
+      description: "Perfect for new projects",
+      features: [
+        "1 responsive landing page",
+        "Contact form",
+        "Basic SEO",
+        "1 revision",
+        "Mobile optimized"
+      ],
+      isPopular: false
+    },
+    {
+      id: "price-2",
+      name: "Business Website",
+      startingPrice: 699,
+      description: "For established businesses",
+      features: [
+        "4–6 responsive pages",
+        "Professional design",
+        "Enquiry form",
+        "Basic SEO setup",
+        "Analytics integration",
+        "2 revisions"
+      ],
+      isPopular: true
+    },
+    {
+      id: "price-3",
+      name: "Booking / Service Website",
+      startingPrice: 999,
+      description: "With appointment system",
+      features: [
+        "Booking/enquiry flow",
+        "Service showcase pages",
+        "Notifications (WhatsApp/Email)",
+        "CMS/admin controls",
+        "SEO optimized",
+        "Deployment included"
+      ],
+      isPopular: false
+    },
+    {
+      id: "price-4",
+      name: "Custom Website / Web App",
+      startingPrice: 0,
+      description: "Bespoke solutions",
+      features: [
+        "Custom scope & timeline",
+        "Advanced integrations",
+        "Dashboard & admin panel",
+        "Complex interactions",
+        "Full support",
+        "Request a custom quote"
+      ],
+      isPopular: false,
+      ctaText: "Request a Quote",
+      ctaLink: "/contact"
+    }
+  ],
 };
+

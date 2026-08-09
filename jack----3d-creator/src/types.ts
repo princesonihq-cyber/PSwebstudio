@@ -11,6 +11,35 @@ export interface Project {
   col2Image: string;
 }
 
+export interface PricingPackage {
+  id: string;
+  name: string;
+  startingPrice: number;
+  description: string;
+  features: string[];
+  isPopular?: boolean;
+  ctaText?: string;
+  ctaLink?: string;
+}
+
+export interface Enquiry {
+  id?: string;
+  fullName: string;
+  email: string;
+  company?: string;
+  phone?: string;
+  country?: string;
+  websiteType: string[];
+  budget: string;
+  launchDate?: string;
+  projectDescription: string;
+  existingWebsite?: string;
+  preferredContact: string;
+  agreedToContact: boolean;
+  status?: 'new' | 'contacted' | 'qualified' | 'won' | 'closed';
+  submittedAt?: string;
+}
+
 export interface ServiceItem {
   id: string;
   number: string;
@@ -33,6 +62,11 @@ export interface HeroSectionData {
   subtext: string;
   portraitUrl: string;
   contactButtonText: string;
+  headingFontSizeDesktop?: number;
+  headingFontSizeMobile?: number;
+  lineHeight?: number;
+  letterSpacing?: number;
+  textAlign?: 'left' | 'center' | 'right';
 }
 
 export interface SocialLink {
@@ -62,6 +96,7 @@ export interface SiteConfig {
   about: AboutSectionData;
   services: ServiceItem[];
   projects: Project[];
+  pricing?: PricingPackage[];
   contactDetails: ContactDetails;
   socialLinks: SocialLink[];
   seo: SEOSettings;

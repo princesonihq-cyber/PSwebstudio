@@ -8,50 +8,75 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { FooterSection } from './components/FooterSection';
 import { ContactModal } from './components/ContactModal';
 import { AdminDashboard } from './admin/AdminDashboard';
+import { PricingPage } from './components/PricingPage';
+import { ContactPage } from './components/ContactPage';
 
-const MainPortfolio: React.FC<{ onOpenAdmin: () => void }> = ({ onOpenAdmin }) => {
+type PageType = 'home' | 'pricing' | 'contact' | 'admin';
+
+const MainPortfolio: React.FC<{ 
+  onOpenAdmin: () => void;
+  onOpenPricing: () => void;
+  onOpenContact: () => void;
+}> = ({ onOpenAdmin, onOpenPricing, onOpenContact }) => {
   return (
     <main className="w-full bg-[#0C0C0C] text-[#D7E2EA] font-sans overflow-x-clip min-h-screen">
-      <HeroSection />
+      <HeroSection onOpenPricing={onOpenPricing} onOpenContact={onOpenContact} />
       <MarqueeSection />
       <AboutSection />
       <ServicesSection />
       <ProjectsSection />
-      <FooterSection onOpenAdmin={onOpenAdmin} />
+      <FooterSection onOpenAdmin={onOpenAdmin} onOpenPricing={onOpenPricing} onOpenContact={onOpenContact} />
       <ContactModal />
     </main>
   );
 };
 
 export default function App() {
-  const [showAdmin, setShowAdmin] = useState<boolean>(() => {
-    return window.location.pathname === '/admin' || window.location.hash === '#admin';
+  const [currentPage, setCurrentPage] = useState<PageType>(() => {
+    const path = window.location.pathname;
+    if (path === '/pricing') return 'pricing';
+    if (path === '/contact') return 'contact';
+    if (path === '/admin') return 'admin';
+    return 'home';
   });
 
   useEffect(() => {
     const handlePopState = () => {
-      setShowAdmin(window.location.pathname === '/admin' || window.location.hash === '#admin');
+      const path = window.location.pathname;
+      if (path === '/pricing') setCurrentPage('pricing');
+      else if (path === '/contact') setCurrentPage('contact');
+      else if (path === '/admin') setCurrentPage('admin');
+      else setCurrentPage('home');
     };
+    
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const openAdmin = () => {
-    setShowAdmin(true);
-    window.history.pushState(null, '', '/admin');
+  const navigateTo = (page: PageType) => {
+    setCurrentPage(page);
+    const path = page === 'home' ? '/' : `/${page}`;
+    window.history.pushState(null, '', path);
   };
 
-  const closeAdmin = () => {
-    setShowAdmin(false);
-    window.history.pushState(null, '', '/');
+  const closeCurrentPage = () => {
+    navigateTo('home');
   };
 
   return (
     <SiteProvider>
-      {showAdmin ? (
-        <AdminDashboard onCloseAdmin={closeAdmin} />
+      {currentPage === 'pricing' ? (
+        <PricingPage onClose={closeCurrentPage} onContactClick={() => navigateTo('contact')} />
+      ) : currentPage === 'contact' ? (
+        <ContactPage onClose={closeCurrentPage} />
+      ) : currentPage === 'admin' ? (
+        <AdminDashboard onCloseAdmin={closeCurrentPage} />
       ) : (
-        <MainPortfolio onOpenAdmin={openAdmin} />
+        <MainPortfolio 
+          onOpenAdmin={() => navigateTo('admin')}
+          onOpenPricing={() => navigateTo('pricing')}
+          onOpenContact={() => navigateTo('contact')}
+        />
       )}
     </SiteProvider>
   );

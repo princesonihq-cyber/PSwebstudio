@@ -1,12 +1,14 @@
 import React from 'react';
 import { useSite } from '../context/SiteContext';
-import { ArrowUp, Lock } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 
 interface FooterSectionProps {
   onOpenAdmin?: () => void;
+  onOpenPricing?: () => void;
+  onOpenContact?: () => void;
 }
 
-export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenAdmin }) => {
+export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenAdmin, onOpenPricing, onOpenContact }) => {
   const { config, setContactModalOpen } = useSite();
   const { contactDetails, socialLinks } = config;
 
@@ -30,7 +32,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenAdmin }) => 
 
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setContactModalOpen(true)}
+              onClick={onOpenContact || (() => setContactModalOpen(true))}
               className="px-8 py-3.5 rounded-full border border-[#D7E2EA] text-[#D7E2EA] hover:bg-[#D7E2EA]/10 font-medium uppercase tracking-widest text-sm transition-colors cursor-pointer"
             >
               Get in Touch
@@ -76,14 +78,21 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenAdmin }) => 
           </div>
 
           <div>
-            <h4 className="text-xs uppercase tracking-widest text-white/40 mb-3 font-semibold">Management</h4>
-            <button
-              onClick={onOpenAdmin}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5 text-[#B600A8]" />
-              <span>Admin Dashboard</span>
-            </button>
+            <h4 className="text-xs uppercase tracking-widest text-white/40 mb-3 font-semibold">Services</h4>
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={onOpenPricing}
+                className="text-sm text-white/70 hover:text-white transition-colors uppercase font-light text-left"
+              >
+                View Pricing
+              </button>
+              <button
+                onClick={onOpenContact || (() => setContactModalOpen(true))}
+                className="text-sm text-white/70 hover:text-white transition-colors uppercase font-light text-left"
+              >
+                Start a Project
+              </button>
+            </div>
           </div>
         </div>
 

@@ -4,31 +4,62 @@ import { ContactButton } from './ui/ContactButton';
 import { Magnet } from './ui/Magnet';
 import { FadeIn } from './ui/FadeIn';
 
-export const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  onOpenPricing?: () => void;
+  onOpenContact?: () => void;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenPricing, onOpenContact }) => {
   const { config, setContactModalOpen } = useSite();
-  const { hero } = config;
+  const { hero, primaryColor } = config;
+
+  const handleNavClick = (href: string) => {
+    if (href === '/pricing') {
+      onOpenPricing?.();
+    } else if (href === '/contact') {
+      onOpenContact?.();
+    } else if (href.startsWith('#')) {
+      const element = document.querySelector(href);
+      element?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.href = href;
+    }
+  };
 
   return (
     <section className="relative h-screen w-full flex flex-col justify-between overflow-x-clip bg-[#0C0C0C] select-none">
       {/* Navbar */}
       <FadeIn delay={0} y={-20} className="w-full z-20">
-        <nav className="w-full flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8">
+        <nav className="w-full flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8 flex-wrap gap-4">
           {hero.navLinks.map((link, idx) => (
-            <a
+            <button
               key={idx}
-              href={link.href}
-              className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200"
+              onClick={() => handleNavClick(link.href)}
+              className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 cursor-pointer"
             >
               {link.label}
-            </a>
+            </button>
           ))}
         </nav>
       </FadeIn>
 
       {/* Hero Heading Container */}
       <div className="w-full overflow-hidden flex justify-center z-0 mt-6 sm:mt-4 md:-mt-5">
-        <FadeIn delay={0.15} y={40} className="w-full text-center">
-          <h1 className="hero-heading font-black uppercase tracking-tight leading-none whitespace-nowrap w-full text-[14vw] sm:text-[15vw] md:text-[16vw] lg:text-[17.5vw]">
+        <FadeIn delay={0.15} y={40} className="w-full text-center px-4">
+          <h1 
+            className="hero-heading font-black uppercase tracking-tight leading-none w-full"
+            style={{
+              fontSize: hero.headingFontSizeDesktop 
+                ? `${hero.headingFontSizeDesktop}px`
+                : 'clamp(3rem, 17.5vw, 20rem)',
+              lineHeight: hero.lineHeight ? `${hero.lineHeight}` : '1',
+              letterSpacing: hero.letterSpacing ? `${hero.letterSpacing}em` : '-0.02em',
+              textAlign: (hero.textAlign as any) || 'center',
+              whiteSpace: 'normal',
+              wordWrap: 'break-word',
+              overflowWrap: 'break-word',
+            }}
+          >
             {hero.heading || "Hi, i'm jack"}
           </h1>
         </FadeIn>
@@ -55,7 +86,7 @@ export const HeroSection: React.FC = () => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="w-full px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 flex items-end justify-between z-20">
+      <div className="w-full px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 flex items-end justify-between z-20 flex-wrap gap-4">
         {/* Left Subtext */}
         <FadeIn delay={0.35} y={20}>
           <p
@@ -70,7 +101,7 @@ export const HeroSection: React.FC = () => {
         <FadeIn delay={0.5} y={20}>
           <ContactButton
             label={hero.contactButtonText || 'Contact Me'}
-            onClick={() => setContactModalOpen(true)}
+            onClick={onOpenContact || (() => setContactModalOpen(true))}
           />
         </FadeIn>
       </div>

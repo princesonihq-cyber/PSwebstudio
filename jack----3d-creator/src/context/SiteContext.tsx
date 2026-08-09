@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import JSZip from 'jszip';
 import { defaultSiteConfig } from '../data/defaultData';
-import { SiteConfig, Project, ServiceItem, HeroSectionData, AboutSectionData } from '../types';
+import { SiteConfig, Project, ServiceItem, HeroSectionData, AboutSectionData, PricingPackage, SocialLink } from '../types';
 
 interface SiteContextType {
   config: SiteConfig;
@@ -21,8 +20,12 @@ interface SiteContextType {
   addMarqueeGif: (gifUrl: string) => void;
   removeMarqueeGif: (index: number) => void;
   updateMarqueeGif: (index: number, newUrl: string) => void;
-  exportProjectZip: () => Promise<void>;
-  isExporting: boolean;
+  addPricingPackage: (pkg: Omit<PricingPackage, 'id'>) => void;
+  updatePricingPackage: (id: string, pkg: Partial<PricingPackage>) => void;
+  deletePricingPackage: (id: string) => void;
+  addSocialLink: (link: Omit<SocialLink, 'id'>) => void;
+  updateSocialLink: (id: string, link: Partial<SocialLink>) => void;
+  deleteSocialLink: (id: string) => void;
   contactModalOpen: boolean;
   setContactModalOpen: (open: boolean) => void;
 }
@@ -45,7 +48,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return defaultSiteConfig;
   });
 
-  const [isExporting, setIsExporting] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
 
   useEffect(() => {
@@ -195,130 +197,56 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   };
 
-  const exportProjectZip = async () => {
-    setIsExporting(true);
-    try {
-      const zip = new JSZip();
-
-      // package.json for Vercel deploy
-      const pkgJson = {
-        name: "jack-3d-portfolio",
-        private: true,
-        version: "1.0.0",
-        type: "module",
-        scripts: {
-          dev: "vite",
-          build: "vite build",
-          preview: "vite preview"
-        },
-        dependencies: {
-          "react": "^19.0.0",
-          "react-dom": "^19.0.0",
-          "motion": "^12.0.0",
-          "lucide-react": "^0.500.0"
-        },
-        devDependencies: {
-          "@vitejs/plugin-react": "^5.0.0",
-          "@tailwindcss/vite": "^4.0.0",
-          "tailwindcss": "^4.0.0",
-          "typescript": "^5.0.0",
-          "vite": "^6.0.0"
-        }
-      };
-
-      zip.file("package.json", JSON.stringify(pkgJson, null, 2));
-
-      // vite.config.ts
-      const viteConfig = `import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-});
-`;
-      zip.file("vite.config.ts", viteConfig);
-
-      // tsconfig.json
-      const tsConfig = `{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "allowImportingTsExtensions": true,
-    "noEmit": true
-  },
-  "include": ["src"]
-}`;
-      zip.file("tsconfig.json", tsConfig);
-
-      // index.html
-      const indexHtml = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${config.seo.metaTitle || 'Jack -- 3D Creator'}</title>
-    <meta name="description" content="${config.seo.metaDescription || ''}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
-  </head>
-  <body class="bg-[#0C0C0C] text-[#D7E2EA] antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>`;
-      zip.file("index.html", indexHtml);
-
-      // vercel.json
-      const vercelJson = `{
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}`;
-      zip.file("vercel.json", vercelJson);
-
-      // src/siteData.json with current live admin customizations!
-      zip.file("src/data/liveConfig.json", JSON.stringify(config, null, 2));
-
-      // Create README.md
-      const readme = `# Jack -- 3D Creator Portfolio
-
-Vercel-Ready Portfolio Website generated and exported.
-
-## How to Deploy to Vercel
-
-1. Push this folder to GitHub or upload directly to [Vercel](https://vercel.com).
-2. Deploy as a standard Vite + React project.
-3. Your site is live!
-
-Build Command: \`npm run build\`
-Output Directory: \`dist\`
-`;
-      zip.file("README.md", readme);
-
-      // Generate blob & download
-      const content = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(content);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `jack-3d-portfolio-vercel-${Date.now()}.zip`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Failed to export ZIP:', err);
-      alert('Failed to generate ZIP export. Please check browser console.');
-    } finally {
-      setIsExporting(false);
-    }
+  const addPricingPackage = (pkgData: Omit<PricingPackage, 'id'>) => {
+    const newPkg: PricingPackage = {
+      ...pkgData,
+      id: `price_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+    };
+    setConfigState((prev) => ({
+      ...prev,
+      pricing: [...(prev.pricing || []), newPkg],
+    }));
   };
+
+  const updatePricingPackage = (id: string, pkgData: Partial<PricingPackage>) => {
+    setConfigState((prev) => ({
+      ...prev,
+      pricing: (prev.pricing || []).map((p) => (p.id === id ? { ...p, ...pkgData } : p)),
+    }));
+  };
+
+  const deletePricingPackage = (id: string) => {
+    setConfigState((prev) => ({
+      ...prev,
+      pricing: (prev.pricing || []).filter((p) => p.id !== id),
+    }));
+  };
+
+  const addSocialLink = (linkData: Omit<SocialLink, 'id'>) => {
+    const newLink: SocialLink = {
+      ...linkData,
+      id: `social_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+    };
+    setConfigState((prev) => ({
+      ...prev,
+      socialLinks: [...prev.socialLinks, newLink],
+    }));
+  };
+
+  const updateSocialLink = (id: string, linkData: Partial<SocialLink>) => {
+    setConfigState((prev) => ({
+      ...prev,
+      socialLinks: prev.socialLinks.map((s) => (s.id === id ? { ...s, ...linkData } : s)),
+    }));
+  };
+
+  const deleteSocialLink = (id: string) => {
+    setConfigState((prev) => ({
+      ...prev,
+      socialLinks: prev.socialLinks.filter((s) => s.id !== id),
+    }));
+  };
+
 
   return (
     <SiteContext.Provider
@@ -340,8 +268,12 @@ Output Directory: \`dist\`
         addMarqueeGif,
         removeMarqueeGif,
         updateMarqueeGif,
-        exportProjectZip,
-        isExporting,
+        addPricingPackage,
+        updatePricingPackage,
+        deletePricingPackage,
+        addSocialLink,
+        updateSocialLink,
+        deleteSocialLink,
         contactModalOpen,
         setContactModalOpen,
       }}
